@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ludo Game</title>
+    <link rel="stylesheet" href="style (7).css">
+</head>
+
+<body>
+    <main class="game">
+        <header class="topbar">
+            <h1>Ludo</h1>
+            <p id="round" class="round">Round: 1/15</p>
+        </header>
+
+        <section class="players">
+            <div class="player">
+                <p class="name"><span class="dot dot-red"></span>You</p>
+                <div class="dice" id="player1"></div>
+                <p class="score">Home <span id="score1">0</span> / 4</p>
+            </div>
+            <div class="player">
+                <p class="name"><span class="dot dot-yellow"></span>Computer</p>
+                <div class="dice" id="player2"></div>
+                <p class="score">Home <span id="score2">0</span> / 4</p>
+            </div>
+        </section>
+
+        <div class="board" id="board" aria-label="Ludo board"></div>
+
+        <p id="message" class="message" aria-live="polite"></p>
+
+        <div class="actions">
+            <button id="rollBtn" class="btn btn-primary">Roll dice</button>
+            <button id="restartBtn" class="btn btn-ghost">Play again</button>
+        </div>
+    </main>
+
+    <script src="script (4).js"></script>
+</body>
+
+</html>

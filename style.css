@@ -1,0 +1,352 @@
+/* Ludo — modern board game theme */
+
+:root {
+    --red: #e5484d;
+    --red-soft: #fbd5d6;
+    --green: #30a46c;
+    --green-soft: #c8ecd8;
+    --yellow: #f5b82e;
+    --yellow-soft: #fbe9b5;
+    --blue: #3e63dd;
+    --blue-soft: #cdd9fb;
+
+    --ink: #1d1b24;
+    --muted: #6b6675;
+    --paper: #f4efe6;
+    --surface: #fffdf9;
+    --line: #e4ddd0;
+
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body{
+    min-height: 100vh;
+    padding: 32px 16px 48px;
+    font-family: var(--sans);
+    color: var(--ink);
+    background:
+        radial-gradient(circle at 20% 0%, #ffffff 0, transparent 45%),
+        var(--paper);
+    -webkit-font-smoothing: antialiased;
+}
+
+.game{
+    max-width: 640px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+}
+
+.topbar{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+h1{
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.2rem, 5vw, 3rem);
+    letter-spacing: -0.02em;
+    line-height: 1;
+}
+
+.round{
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+/* Score cards */
+.players{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    width: min(560px, 100%);
+}
+
+.player{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow:
+        0 1px 2px rgba(0, 0, 0, 0.05),
+        0 10px 24px -16px rgba(0, 0, 0, 0.35);
+}
+
+.name{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.dot{
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.dot-red{ background: var(--red); }
+.dot-yellow{ background: var(--yellow); }
+
+/* Dice face: shows a dash until the first roll */
+.dice{
+    width: 60px;
+    height: 60px;
+    display: grid;
+    place-items: center;
+    font-size: 1.75rem;
+    font-weight: 700;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow:
+        inset 0 -3px 0 rgba(0, 0, 0, 0.06),
+        0 4px 10px -4px rgba(0, 0, 0, 0.3);
+}
+
+.dice:empty::before{
+    content: "–";
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.score{
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.score span{
+    color: var(--ink);
+    font-weight: 700;
+}
+
+/* Board: 15x15 grid, always square */
+.board{
+    position: relative;
+    width: min(560px, 100%);
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    grid-template-rows: repeat(15, 1fr);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 40px -24px rgba(0, 0, 0, 0.45);
+}
+
+.cell{
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    justify-content: center;
+    border: 1px solid rgba(29, 27, 36, 0.07);
+}
+
+.cell.track{
+    background: #fff;
+}
+
+.cell.lane-red{ background: var(--red-soft); }
+.cell.lane-green{ background: var(--green-soft); }
+.cell.lane-yellow{ background: var(--yellow-soft); }
+.cell.lane-blue{ background: var(--blue-soft); }
+
+.cell.start-red{ background: var(--red); }
+.cell.start-green{ background: var(--green); }
+.cell.start-yellow{ background: var(--yellow); }
+.cell.start-blue{ background: var(--blue); }
+
+/* Yards: one per corner */
+.yard{
+    position: absolute;
+    width: 40%;
+    height: 40%;
+    background: var(--c);
+    z-index: 1;
+}
+
+.yard-red{ --c: var(--red); top: 0; left: 0; }
+.yard-green{ --c: var(--green); top: 0; right: 0; }
+.yard-yellow{ --c: var(--yellow); bottom: 0; right: 0; }
+.yard-blue{ --c: var(--blue); bottom: 0; left: 0; }
+
+.yard-inner{
+    position: absolute;
+    inset: 12%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 10%;
+    padding: 10%;
+    background: #fff;
+    border-radius: 18px;
+}
+
+.slot{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--c) 18%, #fff);
+}
+
+/* Centre finish triangle, one colour per arm */
+.home{
+    position: absolute;
+    left: 40%;
+    top: 40%;
+    width: 20%;
+    height: 20%;
+    z-index: 1;
+    background: conic-gradient(
+        from -45deg,
+        var(--green) 0 90deg,
+        var(--yellow) 90deg 180deg,
+        var(--blue) 180deg 270deg,
+        var(--red) 270deg 360deg
+    );
+}
+
+/* Tokens */
+.token{
+    position: relative;
+    z-index: 2;
+    width: 72%;
+    height: 72%;
+    padding: 0;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: var(--tc);
+    box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.3),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+    cursor: default;
+}
+
+.token-red{ --tc: var(--red); }
+.token-yellow{ --tc: var(--yellow); }
+
+.token.stack{
+    width: 46%;
+    height: 46%;
+}
+
+.token.movable{
+    cursor: pointer;
+    animation: pulse 1.2s ease-in-out infinite;
+}
+
+.token.movable:hover{
+    transform: scale(1.12);
+}
+
+.token:focus-visible{
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+}
+
+@keyframes pulse{
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(29, 27, 36, 0.45), 0 3px 6px rgba(0, 0, 0, 0.3);
+    }
+    50% {
+        box-shadow: 0 0 0 6px rgba(29, 27, 36, 0), 0 3px 6px rgba(0, 0, 0, 0.3);
+    }
+}
+
+/* Status line and buttons */
+.message{
+    min-height: 1.5em;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.actions{
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.btn{
+    font: inherit;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-primary{
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.btn-primary:hover:not(:disabled){
+    background: #34303f;
+}
+
+.btn-ghost{
+    background: transparent;
+    border-color: var(--line);
+    color: var(--ink);
+}
+
+.btn-ghost:hover{
+    background: #fff;
+}
+
+.btn:disabled{
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.btn:focus-visible{
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px){
+    .player{
+        padding: 10px;
+    }
+
+    .dice{
+        width: 50px;
+        height: 50px;
+        font-size: 1.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .token.movable{
+        animation: none;
+    }
+
+    .token.movable:hover{
+        transform: none;
+    }
+}
