@@ -38,9 +38,18 @@ const START_CELLS = { 0: 'red', 13: 'green', 26: 'yellow', 39: 'blue' };
 const SAFE = new Set([0, 13, 26, 39]);
 
 const HOME = 58;          // progress value when a piece reaches the centre
-const MAX_ROUNDS = 15;
 
 // Progress meaning: 0 = yard, 1-52 = track, 53-57 = home lane, 58 = home
+
+// Which of the 9 cells of a die face hold a pip (0-8, row by row)
+const PIPS = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+};
 
 // ---- DOM ----------------------------------------------------------------
 const board = document.getElementById('board');
@@ -203,13 +212,61 @@ function homeCount(color) {
     return pieces[color].filter((p) => p === HOME).length;
 }
 
-function totalProgress(color) {
-    return pieces[color].reduce((sum, p) => sum + p, 0);
-}
-
 function isHumanMovable(i) {
     return !gameOver && turn === 'red' && rolled && dice !== null &&
         legalIndices('red', dice).includes(i);
+}
+
+// ---- Dice ---------------------------------------------------------------
+// Draw a die face showing `value`, or an empty die when value is null
+function drawDie(el, value) {
+    el.innerHTML = '';
+    if (value == null) {
+        el.removeAttribute('role');
+        el.removeAttribute('aria-label');
+        return;
+    }
+    el.setAttribute('role', 'img');
+    el.setAttribute('aria-label', `Die showing ${value}`);
+
+    const face = document.createElement('div');
+    face.className = 'face';
+    for (let k = 0; k < 9; k++) {
+        const pip = document.createElement('span');
+        pip.className = PIPS[value].includes(k) ? 'pip on' : 'pip';
+        face.appendChild(pip);
+    }
+    el.appendChild(face);
+}
+
+const spinners = new Map();
+
+function stopSpin(el) {
+    clearInterval(spinners.get(el));
+    spinners.delete(el);
+    el.classList.remove('rolling');
+}
+
+// Shake the die through a few random faces, then settle on `value`
+function rollDie(el, value) {
+    stopSpin(el);
+    el.classList.add('rolling');
+    let ticks = 0;
+    const id = setInterval(() => {
+        ticks++;
+        if (ticks < 6) {
+            drawDie(el, randDie());
+            return;
+        }
+        stopSpin(el);
+        drawDie(el, value);
+    }, 60);
+    spinners.set(el, id);
+}
+
+function resetDie(el) {
+    stopSpin(el);
+    drawDie(el, null);
 }
 
 // ---- Rendering ----------------------------------------------------------
@@ -266,7 +323,7 @@ function rollHuman() {
 
     dice = randDie();
     rolled = true;
-    player1.innerText = dice;
+    rollDie(player1, dice);
 
     if (legalIndices('red', dice).length === 0) {
         setMessage(`You rolled ${dice}. No moves, so the turn passes.`);
@@ -289,7 +346,7 @@ function computerPlay() {
     if (gameOver) return;
 
     const d = randDie();
-    player2.innerText = d;
+    rollDie(player2, d);
 
     const legal = legalIndices('yellow', d);
     if (legal.length === 0) {
@@ -352,11 +409,7 @@ function endTurn() {
     } else {
         turn = 'red';
         round++;
-        if (round > MAX_ROUNDS) {
-            endGame();
-            return;
-        }
-        roundText.innerText = `Round: ${round}/${MAX_ROUNDS}`;
+        roundText.innerText = `Round: ${round}`;
         setMessage('Your turn. Roll the dice.');
         refresh();
     }
@@ -372,36 +425,11 @@ function finish(color) {
     refresh();
 }
 
-function endGame() {
-    gameOver = true;
-    clearTimeout(timer);
-
-    const h1 = homeCount('red');
-    const h2 = homeCount('yellow');
-    let text;
-
-    if (h1 > h2) {
-        text = `Final result: you win, ${h1} to ${h2} home.`;
-    } else if (h2 > h1) {
-        text = `Final result: computer wins, ${h2} to ${h1} home.`;
-    } else {
-        const p1 = totalProgress('red');
-        const p2 = totalProgress('yellow');
-        if (p1 > p2) text = 'Final result: tied on home pieces. You win on progress.';
-        else if (p2 > p1) text = 'Final result: tied on home pieces. Computer wins on progress.';
-        else text = 'Final result: a draw.';
-    }
-
-    roundText.innerText = 'Game over';
-    setMessage(text);
-    refresh();
-}
-
 function restartGame() {
     newState();
-    player1.innerText = '';
-    player2.innerText = '';
-    roundText.innerText = `Round: 1/${MAX_ROUNDS}`;
+    resetDie(player1);
+    resetDie(player2);
+    roundText.innerText = 'Round: 1';
     setMessage('Roll the dice to start.');
     refresh();
 }
