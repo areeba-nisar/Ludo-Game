@@ -106,10 +106,11 @@ h1{
 .dot-red{ background: var(--red); }
 .dot-yellow{ background: var(--yellow); }
 
-/* Dice face: shows a dash until the first roll */
+/* Die: shows a dash until the first roll, then a pip face */
 .dice{
     width: 60px;
     height: 60px;
+    padding: 8px;
     display: grid;
     place-items: center;
     font-size: 1.75rem;
@@ -126,6 +127,35 @@ h1{
     content: "–";
     color: var(--muted);
     font-weight: 400;
+}
+
+.face{
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    place-items: center;
+}
+
+.pip{
+    width: 26%;
+    height: 26%;
+    border-radius: 50%;
+}
+
+.pip.on{
+    background: var(--ink);
+}
+
+.dice.rolling{
+    animation: shake 0.3s ease-in-out infinite;
+}
+
+@keyframes shake{
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-10deg); }
+    75% { transform: rotate(10deg); }
 }
 
 .score{
@@ -337,12 +367,14 @@ h1{
     .dice{
         width: 50px;
         height: 50px;
+        padding: 7px;
         font-size: 1.5rem;
     }
 }
 
 @media (prefers-reduced-motion: reduce){
-    .token.movable{
+    .token.movable,
+    .dice.rolling{
         animation: none;
     }
 
